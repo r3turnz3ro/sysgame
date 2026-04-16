@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Design Puzzle</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Nunito+Sans:wght@400;600;700&display=swap');
+:root{
+  --bg:#f5f3ff;
+  --white:#ffffff;
+  --surface:#fffffe;
+  --surface2:#f8f7fe;
+  --border:#e4e0fa;
+  --border2:#c8c2f0;
+  --text:#1a1535;
+  --text2:#4a4570;
+  --text3:#8b86b0;
+  --accent:#6c5ce7;
+  --accent2:#5a4bd4;
+  --accent-bg:#ede9ff;
+  --green:#00b894;
+  --green-bg:#d4f5ec;
+  --red:#e17055;
+  --red-bg:#fde8e1;
+  --amber:#f0a500;
+  --amber-bg:#fff3cc;
+  --blue:#0984e3;
+  --blue-bg:#dff0ff;
+  --pink:#e84393;
+  --pink-bg:#fde0f0;
+  --teal:#00cec9;
+  --teal-bg:#d8fafa;
+  --r:12px;--rs:8px;
+  --font:'Nunito',sans-serif;
+  --body:'Nunito Sans',sans-serif;
+  --shadow:0 2px 12px rgba(108,92,231,.1);
+  --shadow2:0 4px 20px rgba(108,92,231,.15);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#f0eeff}
+::-webkit-scrollbar-thumb{background:#c4bdf5;border-radius:10px}
+
+/* TOP NAV */
+#topnav{background:var(--white);border-bottom:2px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:12px;height:56px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+.nav-brand{display:flex;align-items:center;gap:10px;margin-right:10px;flex-shrink:0}
+.nav-brand-icon{width:34px;height:34px;background:linear-gradient(135deg,#6c5ce7,#a29bfe);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 8px rgba(108,92,231,.35)}
+.nav-brand-text{font-family:var(--font);font-size:16px;font-weight:800;color:var(--accent);letter-spacing:-.5px}
+.mode-tabs{display:flex;gap:3px;background:var(--surface2);border:2px solid var(--border);border-radius:10px;padding:3px}
+.mode-tab{font-family:var(--font);font-size:12px;font-weight:700;padding:6px 16px;border-radius:7px;border:none;background:transparent;color:var(--text3);cursor:pointer;transition:all .2s;white-space:nowrap}
+.mode-tab:hover{color:var(--accent)}
+.mode-tab.active{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(108,92,231,.3)}
+.nav-reset{font-family:var(--font);font-size:12px;font-weight:700;padding:7px 14px;border-radius:var(--rs);border:2px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;transition:all .2s;margin-left:auto}
+.nav-reset:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+
+/* PAGE */
+#page{max-width:1400px;margin:0 auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+
+/* LEVEL BAR */
+#level-bar{display:flex;align-items:center;gap:10px;background:var(--white);border:2px solid var(--border);border-radius:var(--r);padding:14px 18px;flex-wrap:wrap;box-shadow:var(--shadow)}
+.lb-label{font-family:var(--font);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);flex-shrink:0}
+.level-btns{display:flex;gap:6px;flex-wrap:wrap}
+.lvl-btn{font-family:var(--font);font-size:11px;font-weight:700;padding:7px 15px;border-radius:20px;border:2px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;transition:all .2s;white-space:nowrap}
+.lvl-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.lvl-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(108,92,231,.3)}
+.lb-sep{width:2px;height:22px;background:var(--border)}
+.traffic-pill{font-family:var(--font);font-size:13px;font-weight:800;color:var(--green);background:var(--green-bg);border:2px solid #a8f0df;padding:6px 16px;border-radius:20px;white-space:nowrap}
+.traffic-hint{font-size:12px;color:var(--text3);flex:1;font-style:italic}
+
+/* PANES */
+.pane{display:none;flex-direction:column;gap:0}
+.pane.active{display:flex}
+
+/* CARD */
+.card{background:var(--white);border:2px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:2px solid var(--border);background:var(--surface2)}
+.card-title{font-family:var(--font);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--text2)}
+
+/* DIFF TABS */
+.diff-tabs{display:flex;gap:4px;margin-left:auto}
+.diff-tab{font-size:11px;font-weight:700;padding:4px 11px;border-radius:20px;border:2px solid var(--border);background:transparent;cursor:pointer;color:var(--text3);transition:all .2s;font-family:var(--font)}
+.diff-tab:hover{color:var(--accent);border-color:var(--accent)}
+.diff-tab.on{font-weight:800}
+
+/* SCENARIO CARDS */
+.sc-grid{display:flex;flex-wrap:wrap;gap:8px;padding:14px}
+.scard{border-radius:10px;border:2px solid var(--border);padding:10px 12px;cursor:pointer;transition:all .2s;min-width:130px;flex:1;background:var(--surface2)}
+.scard:hover{border-color:var(--accent);background:var(--accent-bg);transform:translateY(-1px);box-shadow:var(--shadow)}
+.scard.on{background:var(--white)}
+.scard-top{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.scard-ico{font-size:16px}
+.scard-name{font-size:12px;font-weight:700;color:var(--text);font-family:var(--font)}
+.scard-story{font-size:11px;color:var(--text3);line-height:1.4;margin-bottom:6px}
+.dbadge{font-size:9px;padding:3px 8px;border-radius:20px;display:inline-block;font-weight:800;border:2px solid;font-family:var(--font);text-transform:uppercase;letter-spacing:.05em}
+.sc-detail{border-top:2px solid var(--border);display:none}
+.sc-detail.show{display:block}
+.sc-detail-head{padding:12px 16px;display:flex;align-items:flex-start;gap:12px}
+.sc-detail-title{font-size:14px;font-weight:800;color:var(--text);font-family:var(--font)}
+.sc-detail-sub{font-size:12px;color:var(--text2);margin-top:2px;line-height:1.5}
+.sc-detail-body{padding:10px 16px 16px;display:flex;flex-direction:column;gap:7px}
+.sc-reason{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border-radius:9px;background:var(--surface2);border:2px solid var(--border)}
+.sc-reason-ico{font-size:14px;flex-shrink:0;margin-top:1px}
+.sc-reason-text{font-size:11px;color:var(--text2);line-height:1.6}
+.sc-reason-text b{color:var(--text);font-weight:700}
+
+/* CHALLENGE */
+.ch-inner{padding:16px 18px;border-bottom:2px solid var(--border)}
+.ch-meta{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.ch-badge{font-size:10px;font-weight:800;font-family:var(--font);padding:4px 11px;border-radius:20px;border:2px solid;text-transform:uppercase;letter-spacing:.05em}
+.ch-num{font-size:11px;color:var(--text3);font-family:var(--font);font-weight:700}
+.ch-nav-inline{display:flex;gap:5px;margin-left:auto}
+.ch-nav-btn{font-size:12px;font-weight:700;padding:5px 12px;border-radius:var(--rs);border:2px solid var(--border);background:transparent;cursor:pointer;color:var(--text2);transition:all .2s;font-family:var(--font)}
+.ch-nav-btn:hover{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.ch-nav-btn:disabled{opacity:.3;cursor:not-allowed}
+.ch-title{font-size:17px;font-weight:800;color:var(--text);margin-bottom:9px;font-family:var(--font)}
+.ch-scenario{font-size:12px;color:var(--text2);line-height:1.7;background:#f0edff;padding:12px 14px;border-radius:10px;border-left:4px solid var(--accent);margin-bottom:12px}
+.ch-req-title{font-size:10px;font-weight:800;font-family:var(--font);text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:7px}
+.ch-req-list{display:flex;flex-wrap:wrap;gap:6px}
+.ch-req-item{font-size:11px;padding:4px 10px;border-radius:20px;background:var(--surface2);border:2px solid var(--border);color:var(--text2);font-weight:600}
+.ch-actions{padding:12px 18px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--font);font-size:12px;font-weight:700;padding:8px 16px;border-radius:var(--rs);border:2px solid var(--border);background:var(--white);cursor:pointer;color:var(--text2);transition:all .2s;white-space:nowrap}
+.btn:hover{background:var(--surface2);color:var(--text);border-color:var(--border2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(108,92,231,.3)}
+.btn.primary:hover{background:var(--accent2)}
+.btn.success{background:var(--green-bg);border-color:#a8f0df;color:#00856e;font-weight:800}
+.btn.success:hover{background:#c0f0e5}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--surface2);border-color:var(--border)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* HINT */
+.hint-panel{background:var(--amber-bg);border:2px solid #fcd97a;border-radius:var(--r);overflow:hidden;display:none}
+.hint-panel.show{display:block}
+.hint-header{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #fcd97a}
+.hint-title{font-size:12px;font-weight:800;color:#8a5e00;font-family:var(--font)}
+.hint-close{background:none;border:none;cursor:pointer;font-size:16px;color:#b07a00;line-height:1;opacity:.7}
+.hint-close:hover{opacity:1}
+.hint-steps{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.hint-step{display:flex;gap:10px;align-items:flex-start}
+.hint-num{width:20px;height:20px;border-radius:50%;background:#fcd97a;color:#7a4f00;font-size:10px;font-weight:800;font-family:var(--font);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.hint-text{font-size:11px;color:#6b4400;line-height:1.6}
+.hint-text b{font-weight:700;color:#4a2e00}
+
+/* FEEDBACK */
+.feedback-panel{border-radius:var(--r);border:2px solid;overflow:hidden;display:none}
+.feedback-panel.show{display:block}
+.fb-ok{border-color:#a8f0df;background:#e8faf5}
+.fb-miss{border-color:#f5c0aa;background:#fef0ea}
+.fb-partial{border-color:#fcd97a;background:#fffbea}
+.fb-head{padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:2px solid rgba(0,0,0,.06)}
+.fb-icon{font-size:18px}
+.fb-title{font-size:13px;font-weight:800;font-family:var(--font)}
+.fb-ok .fb-title{color:#006e50}
+.fb-miss .fb-title{color:#8b3a20}
+.fb-partial .fb-title{color:#7a4f00}
+.fb-body{padding:10px 16px;display:flex;flex-direction:column;gap:5px}
+.fb-section{font-size:10px;font-weight:800;font-family:var(--font);text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin:6px 0 4px}
+.fb-item{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border-radius:9px;border:2px solid}
+.fb-item.ok{background:#d4f5ec;border-color:#a8f0df}
+.fb-item.miss{background:#fde8e1;border-color:#f5c0aa}
+.fb-item.extra{background:#fff3cc;border-color:#fcd97a}
+.fb-item-ico{font-size:13px;flex-shrink:0;margin-top:1px}
+.fb-item-text{font-size:11px;line-height:1.55}
+.fb-item.ok .fb-item-text{color:#005940}
+.fb-item.miss .fb-item-text{color:#7a2a0f}
+.fb-item.extra .fb-item-text{color:#6b4400}
+.fb-item-text b{font-weight:700}
+.fb-actions{padding:8px 16px 14px;display:flex;gap:7px;flex-wrap:wrap}
+
+/* COMP PALETTE */
+#comp-palette{background:var(--white);border:2px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.tblock{display:flex;align-items:center;gap:6px;padding:10px 12px;border-radius:10px;border:2px solid var(--border);background:var(--surface2);cursor:grab;font-size:11px;font-weight:700;color:var(--text);user-select:none;transition:all .2s}
+.tblock:hover{transform:translateY(-2px);box-shadow:var(--shadow);background:var(--white);border-color:var(--accent)}
+.tblock.used{opacity:.22;pointer-events:none}
+.tblock .tico{font-size:14px;flex-shrink:0}
+.tblock .tiq{width:15px;height:15px;border-radius:50%;background:var(--accent-bg);border:2px solid var(--accent);font-size:9px;display:flex;align-items:center;justify-content:center;color:var(--accent);cursor:pointer;flex-shrink:0;pointer-events:all;font-weight:800;font-family:var(--font)}
+.tblock .tiq:hover{background:var(--accent);color:#fff}
+
+/* CANVAS */
+#canvas-wrap{background:var(--white);border:2px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.err-bar{background:var(--red-bg);border-bottom:2px solid #f5c0aa;padding:8px 18px;font-size:12px;color:#7a2a0f;display:none;font-weight:600}
+.err-bar.show{display:block}
+#canvas{display:flex;flex-direction:column;gap:3px;padding:14px 16px 10px}
+
+/* LAYERS */
+.layer-row{display:flex;align-items:stretch;border-radius:12px;overflow:hidden;border:3px solid transparent;transition:border-color .25s,box-shadow .25s;min-height:76px}
+.layer-row.lit{box-shadow:0 0 0 4px rgba(108,92,231,.3)!important;border-color:var(--accent)!important}
+
+.layer-sidebar{width:90px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;padding:10px 12px;position:relative}
+.layer-sidebar::after{content:'';position:absolute;right:0;top:10px;bottom:10px;width:2px;background:rgba(255,255,255,.3)}
+.ls-name{font-size:12px;font-weight:800;color:#fff;margin-bottom:2px;font-family:var(--font)}
+.ls-desc{font-size:9px;color:rgba(255,255,255,.7);line-height:1.4;font-weight:600}
+
+.layer-sublanes{flex:1;display:flex}
+.sublane{flex:1;display:flex;flex-direction:column;border-right:2px solid rgba(255,255,255,.2);min-width:0;transition:background .25s}
+.sublane:last-child{border-right:none}
+.sublane.lit{background:rgba(255,255,255,.25)!important}
+.sl-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:6px 9px 4px;opacity:.7;color:#fff;font-family:var(--font)}
+.sl-drop{flex:1;padding:6px 8px;display:flex;flex-wrap:wrap;gap:5px;align-items:flex-start;min-height:42px;transition:background .15s;border-radius:0 0 9px 0}
+.sl-drop.over{background:rgba(255,255,255,.2)}
+.sl-empty{font-size:10px;color:rgba(255,255,255,.35);align-self:center;font-style:italic;pointer-events:none;font-weight:600}
+
+.chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:800;color:#fff;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.4);cursor:default;user-select:none;position:relative;transition:all .2s;font-family:var(--font)}
+.chip:hover{background:rgba(255,255,255,.32)}
+.chip.lit{background:rgba(255,255,255,.5);border-color:#fff;transform:scale(1.08);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.chip.pop{animation:pop .3s ease}
+@keyframes pop{0%{transform:scale(.4);opacity:0}65%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.chip-ico{font-size:12px;flex-shrink:0}
+.chip-rm{position:absolute;top:-6px;right:-6px;width:15px;height:15px;border-radius:50%;background:var(--red);color:#fff;border:2px solid #fff;font-size:8px;cursor:pointer;display:none;align-items:center;justify-content:center;line-height:1;font-weight:800}
+.chip:hover .chip-rm{display:flex}
+.chip-q{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3);font-size:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;color:#fff;flex-shrink:0;font-weight:800}
+.chip-q:hover{background:rgba(255,255,255,.6)}
+
+.arrow-row{display:flex;align-items:center;justify-content:center;height:16px;position:relative}
+.arrow-line{width:2px;height:100%;position:relative;overflow:hidden;border-radius:1px}
+.arrow-dot{width:2px;height:8px;border-radius:1px;position:absolute;top:-8px;animation:adrop .9s linear infinite}
+@keyframes adrop{0%{top:-8px}100%{top:100%}}
+.arrow-dot:nth-child(2){animation-delay:.3s}
+.arrow-dot:nth-child(3){animation-delay:.6s}
+.arrow-head{font-size:10px;position:absolute;bottom:-2px}
+
+/* LAYER THEME COLORS */
+.lc-blue{background:#3d84e8}.lc-blue-s1{background:#2e6fd4}.lc-blue-s2{background:#2560c4}
+.lc-violet{background:#7c5ce7}.lc-violet-s1{background:#6a4ed0}.lc-violet-s2{background:#5940bc}
+.lc-amber{background:#f39c12}.lc-amber-s1{background:#dc8e0e}.lc-amber-s2{background:#c47e0b}.lc-amber-s3{background:#af6f08}
+.lc-pink{background:#e84393}.lc-pink-s1{background:#d03a83}.lc-pink-s2{background:#ba3175}
+
+/* EVAL */
+#eval-bar{background:var(--surface2);border-top:2px solid var(--border);border-bottom:2px solid var(--border);padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.eval-label{font-size:10px;font-weight:800;font-family:var(--font);text-transform:uppercase;letter-spacing:.08em;color:var(--text3);flex-shrink:0}
+.eval-track{flex:1;min-width:80px;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.eval-fill{height:100%;border-radius:4px;transition:width .5s,background .4s;width:0%}
+#eval-pct{font-family:var(--font);font-size:14px;font-weight:800;color:var(--text);min-width:36px;flex-shrink:0}
+#eval-chips{display:flex;flex-wrap:wrap;gap:5px}
+.ec{font-size:10px;padding:3px 9px;border-radius:20px;border:2px solid;font-family:var(--font);font-weight:700}
+.ec-ok{background:var(--green-bg);border-color:#a8f0df;color:#005940}
+.ec-miss{background:var(--red-bg);border-color:#f5c0aa;color:#7a2a0f}
+.ec-bonus{background:var(--amber-bg);border-color:#fcd97a;color:#7a4f00}
+.ec-hint{font-size:12px;color:var(--text3);font-style:italic}
+
+#win-bar{display:none;padding:12px 18px;background:var(--green-bg);border-top:2px solid #a8f0df;border-bottom:2px solid #a8f0df;align-items:center;gap:12px}
+#win-bar.show{display:flex}
+#win-msg{font-size:13px;font-weight:800;color:#005940;flex:1;font-family:var(--font)}
+
+/* SIM LAUNCH */
+#sim-launch{padding:12px 18px;display:none;align-items:center;gap:14px;border-bottom:2px solid var(--border);background:linear-gradient(135deg,#f0edff,#ffe8f7)}
+#sim-launch.show{display:flex}
+.sim-launch-text{font-size:12px;color:var(--text2);flex:1;font-weight:600}
+.sim-launch-text b{color:var(--accent);font-weight:800}
+
+/* SIMULATOR */
+#sim-panel{display:none}
+#sim-panel.show{display:block}
+.sim-header{padding:12px 18px;border-bottom:2px solid var(--border);background:var(--surface2);display:flex;flex-direction:column;gap:10px}
+.sim-header-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sim-title{font-family:var(--font);font-size:13px;font-weight:800;color:var(--text);margin-right:auto}
+.sim-close{background:none;border:none;font-size:16px;cursor:pointer;color:var(--text3);line-height:1;transition:color .15s}
+.sim-close:hover{color:var(--text)}
+.snav-btn{font-family:var(--font);font-size:11px;font-weight:700;padding:7px 14px;border-radius:var(--rs);border:2px solid var(--border);background:var(--white);cursor:pointer;color:var(--text2);transition:all .2s;white-space:nowrap}
+.snav-btn:hover:not(:disabled){background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+.snav-btn:disabled{opacity:.3;cursor:not-allowed}
+.snav-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(108,92,231,.3)}
+.snav-btn.primary:hover:not(:disabled){background:var(--accent2)}
+.snav-btn.playing{background:var(--green);border-color:var(--green);color:#fff}
+.snav-counter{font-family:var(--font);font-size:12px;color:var(--text3);white-space:nowrap;font-weight:700}
+.speed-btn{font-size:10px;padding:5px 12px;border-radius:20px;border:2px solid var(--border);background:transparent;cursor:pointer;color:var(--text3);transition:all .2s;font-family:var(--font);font-weight:700}
+.speed-btn:hover{color:var(--accent);border-color:var(--accent)}
+.speed-btn.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.sim-prog-bar{height:4px;background:var(--border)}
+.sim-prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--pink));transition:width .35s}
+.step-row{display:flex;gap:0;border-bottom:2px solid var(--border);transition:background .2s}
+.step-row:last-child{border-bottom:none}
+.step-row.past{background:var(--green-bg)}
+.step-row.active{background:#f0edff}
+.step-left{width:46px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;padding-top:14px}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--border);border:2px solid var(--border2);font-size:10px;font-weight:800;font-family:var(--font);color:var(--text3);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.step-row.active .step-num{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(108,92,231,.3)}
+.step-row.past .step-num{background:var(--green);border-color:var(--green);color:#fff;font-size:9px}
+.step-line{width:2px;flex:1;margin-top:5px;background:var(--border);border-radius:1px}
+.step-row:last-child .step-line{display:none}
+.step-content{flex:1;padding:13px 16px 15px 4px}
+.step-tag{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:3px 9px;border-radius:20px;display:inline-block;margin-bottom:7px;border:2px solid;font-family:var(--font)}
+.step-title{font-size:13px;font-weight:800;color:var(--text);margin-bottom:4px;font-family:var(--font)}
+.step-summary{font-size:11px;color:var(--text2);line-height:1.6}
+.step-expanded{display:none;margin-top:10px;padding-top:10px;border-top:2px solid var(--border)}
+.step-row.active .step-expanded{display:block}
+.step-exp-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:7px;font-family:var(--font)}
+.step-bullet{display:flex;gap:8px;align-items:flex-start;font-size:11px;color:var(--text2);line-height:1.55;margin-bottom:5px}
+.step-bullet-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:4px}
+.step-whatif{margin-top:10px;padding:9px 12px;background:var(--amber-bg);border-radius:9px;border:2px solid #fcd97a}
+.step-whatif-lbl{font-size:9px;font-weight:800;font-family:var(--font);text-transform:uppercase;letter-spacing:.06em;color:#7a4f00;margin-bottom:3px}
+.step-whatif-text{font-size:11px;color:#5a3a00;line-height:1.55}
+
+/* TOOLTIP */
+#tt-overlay{position:fixed;inset:0;background:rgba(20,10,60,.55);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+#tt-overlay.show{display:flex}
+#tt-card{background:var(--white);border:3px solid var(--accent);border-radius:16px;padding:20px 22px;max-width:370px;width:100%;position:relative;box-shadow:0 8px 32px rgba(108,92,231,.25)}
+#tt-card h4{font-size:15px;font-weight:800;color:var(--text);margin-bottom:8px;font-family:var(--font)}
+.tt-why{font-size:12px;color:var(--text2);line-height:1.65;margin-bottom:12px}
+.tt-when{font-size:11px;color:var(--text2);line-height:1.5;padding:9px 11px;background:var(--accent-bg);border-radius:9px;border:2px solid var(--border)}
+.tt-when b{color:var(--accent);font-weight:800}
+.tt-x{position:absolute;top:12px;right:14px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text3);line-height:1;transition:color .15s}
+.tt-x:hover{color:var(--text)}
+</style>
+</head>
+<body>
+
+<nav id="topnav">
+  <div class="nav-brand">
+    <div class="nav-brand-icon">⚙️</div>
+    <span class="nav-brand-text">SysDesign</span>
+  </div>
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="tab-explore" onclick="setMode('explore')">📖 Explore</button>
+    <button class="mode-tab" id="tab-challenge" onclick="setMode('challenge')">🧩 Challenge</button>
+  </div>
+  <button class="nav-reset" onclick="resetLevel()">↺ Reset</button>
+</nav>
+
+<div id="page">
+
+  <div id="level-bar">
+    <span class="lb-label">Traffic level</span>
+    <div class="level-btns" id="lvl-btns"></div>
+    <div class="lb-sep"></div>
+    <span class="traffic-pill" id="traffic-pill">10 req/s</span>
+    <span class="traffic-hint" id="traffic-hint"></span>
+  </div>
+
+  <div class="pane active" id="pane-explore">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">📚 Example scenarios</span>
+        <div class="diff-tabs" id="diff-tabs"></div>
+      </div>
+      <div class="sc-grid" id="sc-grid"></div>
+      <div class="sc-detail" id="sc-detail">
+        <div class="sc-detail-head" id="sc-head"></div>
+        <div class="sc-detail-body" id="sc-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pane" id="pane-challenge">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">🧩 Design challenge</span>
+        <span style="font-size:11px;color:var(--text3);font-style:italic;margin-left:8px">Read the scenario → drag components below → check your answer</span>
+        <div class="ch-nav-inline" style="margin-left:auto">
+          <button class="ch-nav-btn" id="ch-prev" onclick="navChallenge(-1)" disabled>←</button>
+          <span class="ch-num" id="ch-num" style="padding:0 6px">1 / 8</span>
+          <button class="ch-nav-btn" id="ch-next" onclick="navChallenge(1)">→</button>
+        </div>
+      </div>
+      <div class="ch-inner">
+        <div class="ch-meta">
+          <span class="ch-badge" id="ch-diff-badge">Beginner</span>
+          <span style="font-size:14px;font-weight:800;color:var(--text);font-family:var(--font)" id="ch-title"></span>
+        </div>
+        <div class="ch-scenario" id="ch-scenario"></div>
+        <div class="ch-req-title">System constraints</div>
+        <div class="ch-req-list" id="ch-constraints"></div>
+      </div>
+      <div class="ch-actions" style="border-top:2px solid var(--border)">
+        <button class="btn" onclick="toggleHint()">💡 Hint</button>
+        <button class="btn primary" onclick="checkAnswer()">✓ Check answer</button>
+        <button class="btn ghost" onclick="revealAnswer()">👁 Reveal answer</button>
+      </div>
+      <div id="ch-idle-msg" style="margin:0 16px 16px;font-size:12px;color:var(--text3);font-style:italic;line-height:1.6;padding:11px 14px;background:var(--surface2);border-radius:9px;border:2px dashed var(--border)">
+        👆 Drag components from the panel below onto the canvas, then hit <b style="color:var(--accent);font-style:normal">Check answer</b> to get detailed feedback!
+      </div>
+      <div class="hint-panel" id="hint-panel" style="margin:0 16px 14px;border-radius:10px">
+        <div class="hint-header">
+          <span class="hint-title">💡 Think it through</span>
+          <button class="hint-close" onclick="toggleHint()">✕</button>
+        </div>
+        <div class="hint-steps" id="hint-steps"></div>
+      </div>
+      <div class="feedback-panel" id="feedback-panel" style="margin:0 16px 14px;border-radius:10px">
+        <div class="fb-head" id="fb-head"></div>
+        <div class="fb-body" id="fb-body"></div>
+        <div class="fb-actions" id="fb-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="comp-palette" class="card">
+    <div class="card-head">
+      <span class="card-title">🧱 Component palette</span>
+      <span style="font-size:11px;color:var(--text3);font-style:italic;margin-left:6px">Drag any card onto the canvas below — greyed out means already placed</span>
+    </div>
+    <div id="tlist" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;padding:14px"></div>
+  </div>
+
+  <div id="canvas-wrap">
+    <div style="padding:0;background:var(--white);border-bottom:2px solid var(--border)">
+      <div style="padding:14px 18px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <div style="font-family:var(--font);font-size:14px;font-weight:800;color:var(--text);margin-bottom:3px">🏗️ Architecture canvas</div>
+          <div style="font-size:12px;color:var(--text3);line-height:1.5">Drop components into the correct sublane of each layer. Each request travels <b style="color:var(--text)">top → bottom</b>: user makes request, flows down through every layer, gets a response.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:0;padding:12px 18px 14px;flex-wrap:wrap;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;background:#dff0ff;border:2px solid #a8d8f8;flex:1;min-width:150px">
+          <span style="font-size:18px">🔵</span>
+          <div><div style="font-family:var(--font);font-size:11px;font-weight:800;color:#004e8a">Client layer</div><div style="font-size:10px;color:#1a6ba0;line-height:1.4">Where users live. Browsers, apps, CDN edge nodes.</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;background:#ede9ff;border:2px solid #c4bdf5;flex:1;min-width:150px">
+          <span style="font-size:18px">🟣</span>
+          <div><div style="font-family:var(--font);font-size:11px;font-weight:800;color:#3a2b8a">Gateway layer</div><div style="font-size:10px;color:#5540b0;line-height:1.4">Auth, routing, rate limiting. The front door.</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;background:#fff3cc;border:2px solid #fcd97a;flex:1;min-width:150px">
+          <span style="font-size:18px">🟡</span>
+          <div><div style="font-family:var(--font);font-size:11px;font-weight:800;color:#7a4f00">Compute layer</div><div style="font-size:10px;color:#a06a00;line-height:1.4">App servers, cache, queues. Where code runs.</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;background:#fde0f0;border:2px solid #f5a8d0;flex:1;min-width:150px">
+          <span style="font-size:18px">🩷</span>
+          <div><div style="font-family:var(--font);font-size:11px;font-weight:800;color:#7a0048">Data layer</div><div style="font-size:10px;color:#a0005e;line-height:1.4">Databases and replicas. Where data lives.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="err-bar" id="err-bar">⚠️ That component doesn't belong in this sublane!</div>
+    <div id="canvas"></div>
+    <div id="win-bar"><span id="win-msg"></span><button class="btn primary" onclick="nextLevel()">Next level →</button></div>
+    <div id="eval-bar">
+      <span class="eval-label">Score</span>
+      <div class="eval-track"><div class="eval-fill" id="eval-fill"></div></div>
+      <span id="eval-pct">—</span>
+      <div id="eval-chips"><span class="ec-hint" id="eval-hint"></span></div>
+    </div>
+    <div id="sim-launch">
+      <span class="sim-launch-text"><b>✨ Trace a request →</b> See exactly how traffic flows through your architecture step by step.</span>
+      <button class="btn primary" onclick="startSim()">▶ Simulate</button>
+    </div>
+    <div id="sim-panel">
+      <div class="sim-header">
+        <div class="sim-header-row">
+          <span class="sim-title" id="sim-title">🚀 Request journey</span>
+          <button class="sim-close" onclick="closeSim()">✕</button>
+        </div>
+        <div class="sim-header-row">
+          <button class="snav-btn" id="prev-btn" onclick="simStep(-1)" disabled>← Prev</button>
+          <span class="snav-counter" id="sim-counter">0 / 0</span>
+          <button class="snav-btn primary" id="next-btn" onclick="simStep(1)">Next →</button>
+          <button class="snav-btn" id="play-btn" onclick="toggleAuto()">▶ Auto-play</button>
+          <button class="speed-btn" id="speed-btn" onclick="cycleSpeed()">Normal</button>
+          <button class="snav-btn" onclick="restartSim()" style="margin-left:auto">↺ Restart</button>
+        </div>
+      </div>
+      <div class="sim-prog-bar"><div class="sim-prog-fill" id="sim-prog"></div></div>
+      <div id="sim-steps"></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="tt-overlay" onclick="if(event.target===this)closeTT()">
+  <div id="tt-card">
+    <button class="tt-x" onclick="closeTT()">×</button>
+    <h4 id="tt-name"></h4>
+    <div class="tt-why" id="tt-why"></div>
+    <div class="tt-when" id="tt-when"></div>
+  </div>
+</div>
+
+<script>
+const LAYERS=[
+  {id:'client',name:'Client',desc:'Users & edge',borderColor:'#2e6fd4',
+   sidebar:'lc-blue',
+   sublanes:[{id:'sl_usr',label:'Devices',accepts:['client'],bg:'lc-blue-s1',flow:'#6aabff'},{id:'sl_cdn',label:'CDN / Edge',accepts:['cdn'],bg:'lc-blue-s2',flow:'#4a8ee0'}]},
+  {id:'gateway',name:'Gateway',desc:'Auth & routing',borderColor:'#6a4ed0',
+   sidebar:'lc-violet',
+   sublanes:[{id:'sl_apigw',label:'API Gateway',accepts:['api_gateway'],bg:'lc-violet-s1',flow:'#a98bff'},{id:'sl_lb',label:'Load Balancer',accepts:['load_balancer'],bg:'lc-violet-s2',flow:'#8e70ef'}]},
+  {id:'compute',name:'Compute',desc:'App logic',borderColor:'#dc8e0e',
+   sidebar:'lc-amber',
+   sublanes:[{id:'sl_app',label:'Servers',accepts:['server'],bg:'lc-amber-s1',flow:'#ffc645'},{id:'sl_cache',label:'Cache',accepts:['cache'],bg:'lc-amber-s2',flow:'#ffaa20'},{id:'sl_queue',label:'Queue',accepts:['message_queue'],bg:'lc-amber-s3',flow:'#f09000'}]},
+  {id:'data',name:'Data',desc:'Storage',borderColor:'#d03a83',
+   sidebar:'lc-pink',
+   sublanes:[{id:'sl_db',label:'Primary DB',accepts:['database'],bg:'lc-pink-s1',flow:'#ff6eb5'},{id:'sl_rep',label:'Replicas',accepts:['read_replica'],bg:'lc-pink-s2',flow:'#f050a0'}]},
+];
+const COMPONENTS=[
+  {id:'client',icon:'💻',name:'Client',sl:'sl_usr',why:'Every request starts here — the user\'s browser or mobile app.',when:'<b>Always required.</b> No client = no users.'},
+  {id:'cdn',icon:'🌐',name:'CDN',sl:'sl_cdn',why:'Caches static assets at edge servers worldwide, closest to the user.',when:'<b>1K+ req/s.</b> Offloads 60–80% of traffic from your origin server.'},
+  {id:'api_gateway',icon:'🔀',name:'API Gateway',sl:'sl_apigw',why:'Single entry point — handles auth, SSL, rate limiting, and routing.',when:'<b>1K+ req/s.</b> Centralises security so every service stays clean.'},
+  {id:'load_balancer',icon:'⚖️',name:'Load Balancer',sl:'sl_lb',why:'Spreads requests across multiple servers. Auto-reroutes on failure.',when:'<b>10K+ req/s.</b> One server can\'t keep up — scale horizontally.'},
+  {id:'server',icon:'🖥️',name:'App Server',sl:'sl_app',why:'Your code runs here — business logic, API handlers, responses.',when:'<b>Always required.</b> Run multiple at scale behind a load balancer.'},
+  {id:'cache',icon:'⚡',name:'Cache',sl:'sl_cache',why:'Hot data stored in memory (Redis). ~100x faster than a DB read.',when:'<b>1K+ req/s.</b> Without it every request hammers the DB directly.'},
+  {id:'message_queue',icon:'📨',name:'Queue',sl:'sl_queue',why:'Async task processing. Heavy work queues instead of blocking requests.',when:'<b>100K+ req/s.</b> Email, video encoding, notifications must be async.'},
+  {id:'database',icon:'🗄️',name:'Database',sl:'sl_db',why:'Persistent source of truth. Handles all writes and consistent reads.',when:'<b>Always required.</b> At high scale the primary becomes a write bottleneck.'},
+  {id:'read_replica',icon:'📋',name:'Read Replica',sl:'sl_rep',why:'Live copy of the DB for read queries. Apps are 90% reads.',when:'<b>10K+ req/s.</b> Frees the primary to focus on writes only.'},
+];
+const LEVELS=[
+  {label:'10 req/s',traffic:'10 req/s',required:['client','server','database'],optional:[],hint:'A client, one server, and a database is all you need.'},
+  {label:'1K req/s',traffic:'1,000 req/s',required:['client','api_gateway','cache','server','database'],optional:['cdn'],hint:'Add an API gateway and cache — things are picking up!'},
+  {label:'10K req/s',traffic:'10,000 req/s',required:['client','cdn','api_gateway','load_balancer','cache','server','database','read_replica'],optional:['message_queue'],hint:'Load balancer, CDN, and read replicas — scale horizontally.'},
+  {label:'100K req/s',traffic:'100K req/s',required:['client','cdn','api_gateway','load_balancer','cache','server','database','read_replica','message_queue'],optional:[],hint:'Every component earns its place at this scale.'},
+];
+const DC={
+  Beginner:{bg:'#d4f5ec',b:'#a8f0df',t:'#005940'},
+  Intermediate:{bg:'#fff3cc',b:'#fcd97a',t:'#7a4f00'},
+  Advanced:{bg:'#fde8e1',b:'#f5c0aa',t:'#7a2a0f'},
+  Expert:{bg:'#ede9ff',b:'#c4bdf5',t:'#3a2b8a'},
+};
+const SCENARIOS=[
+  {lv:0,id:'blog',icon:'📝',name:'Personal blog',diff:'Beginner',color:'#0984e3',light:'#dff0ff',story:'You just built a blog. 5 friends are reading it. No real traffic.',setup:{sl_usr:['client'],sl_app:['server'],sl_db:['database']},reasons:[{i:'💻',t:'<b>Client</b> — your 5 friends open the site in their browser. Each makes an HTTP GET request.'},{i:'🖥️',t:'<b>App Server</b> — one $5/mo VPS handles 5 readers. Receives the request, reads from DB, returns HTML.'},{i:'🗄️',t:'<b>Database</b> — stores posts, comments, users. SQLite on the same machine is perfectly fine.'},{i:'🚫',t:'<b>Everything else is waste.</b> Nothing is hot enough to cache. No need for a gateway or balancer.'}]},
+  {lv:0,id:'todo',icon:'✅',name:'Team todo app',diff:'Beginner',color:'#00b894',light:'#d4f5ec',story:'A simple task manager for a team of 10 people.',setup:{sl_usr:['client'],sl_app:['server'],sl_db:['database']},reasons:[{i:'💻',t:'<b>Client</b> — your team opens the app on laptops or phones.'},{i:'🖥️',t:'<b>App Server</b> — handles CRUD: create tasks, assign, mark done. One server, no strain.'},{i:'🗄️',t:'<b>Database</b> — stores tasks, deadlines, assignees. Postgres is fine.'},{i:'💡',t:'<b>Golden rule:</b> add infrastructure only when you feel the pain.'}]},
+  {lv:1,id:'saas',icon:'🏢',name:'B2B SaaS',diff:'Intermediate',color:'#6c5ce7',light:'#ede9ff',story:'500 business customers checking dashboards all day.',setup:{sl_usr:['client'],sl_apigw:['api_gateway'],sl_app:['server'],sl_cache:['cache'],sl_db:['database']},reasons:[{i:'🔀',t:'<b>API Gateway</b> — validates API tokens at the door. Your servers never handle auth logic.'},{i:'⚡',t:'<b>Cache</b> — same dashboard query refreshed 50×/min. Cache in Redis for 60s. DB load drops 80%.'},{i:'🖥️',t:'<b>App Server</b> — one well-sized server handles 500 customers with caching.'},{i:'💡',t:'No load balancer yet — only add when one server genuinely can\'t cope.'}]},
+  {lv:1,id:'store',icon:'🛍️',name:'Online store',diff:'Intermediate',color:'#f0a500',light:'#fff3cc',story:'1,000 daily shoppers. Big product photos, cart, checkout.',setup:{sl_usr:['client'],sl_cdn:['cdn'],sl_apigw:['api_gateway'],sl_app:['server'],sl_cache:['cache'],sl_db:['database']},reasons:[{i:'🌐',t:'<b>CDN</b> — 200 products × 5MB images = 1GB static data. CDN serves from the nearest city.'},{i:'🔀',t:'<b>API Gateway</b> — rate-limits bots scraping prices, handles auth.'},{i:'⚡',t:'<b>Cache</b> — product catalog changes once a day but is read on every page load.'}]},
+  {lv:2,id:'photo',icon:'📸',name:'Photo sharing',diff:'Advanced',color:'#e84393',light:'#fde0f0',story:'Millions of users uploading and browsing photos — early Instagram.',setup:{sl_usr:['client'],sl_cdn:['cdn'],sl_apigw:['api_gateway'],sl_lb:['load_balancer'],sl_app:['server'],sl_cache:['cache'],sl_db:['database'],sl_rep:['read_replica']},reasons:[{i:'🌐',t:'<b>CDN</b> — photos are the product. At 1M users × 20 photos, that\'s 20M origin requests without CDN.'},{i:'⚖️',t:'<b>Load Balancer</b> — millions of requests need 8–12 app servers. LB distributes and fails over.'},{i:'⚡',t:'<b>Cache</b> — a celebrity\'s feed is read 10K×/min. Cache in Redis with 30s TTL.'},{i:'📋',t:'<b>Read Replica</b> — 95% reads go to replicas. Primary handles writes only.'}]},
+  {lv:3,id:'video',icon:'🎬',name:'Video streaming',diff:'Expert',color:'#e17055',light:'#fde8e1',story:'Think Netflix — 100M subscribers, 4K streams, video transcoding.',setup:{sl_usr:['client'],sl_cdn:['cdn'],sl_apigw:['api_gateway'],sl_lb:['load_balancer'],sl_app:['server'],sl_cache:['cache'],sl_queue:['message_queue'],sl_db:['database'],sl_rep:['read_replica']},reasons:[{i:'🌐',t:'<b>CDN</b> — HLS video chunks from global edge PoPs. Impossible without it.'},{i:'📨',t:'<b>Queue</b> — video upload triggers async transcoding to 4 resolutions. Response returns instantly.'},{i:'⚡',t:'<b>Cache</b> — recommendation lists and metadata in Redis for sub-ms reads.'},{i:'📋',t:'<b>Read Replica</b> — catalog queries never run on the primary DB.'}]},
+];
+const CHALLENGES=[
+  {id:'c1',lv:0,diff:'Beginner',title:'Build a personal blog',scenario:'You\'re a developer who just wrote your first blog post. You want to host it online so friends and family can read it. You expect maybe 5–10 visitors per day, mostly from the same country. You need to store posts and allow comments.',constraints:['10–20 visitors per day','No login or auth needed','Posts stored permanently','Comments can be left on articles','Budget: very low — keep it minimal'],answer:['client','server','database'],hints:[{t:'Who is making requests?',d:'Think about what device your readers use to open your blog. That\'s always the first component in any system.'},{t:'Where does your code run?',d:'Someone needs to receive the HTTP request, fetch the right blog post, and send back HTML. At 10 visitors/day, one small server is more than enough.'},{t:'Where are posts stored?',d:'Blog posts and comments need to survive a server restart. They need permanent storage — a database.'},{t:'What about a cache or load balancer?',d:'With 10 visitors a day, nothing is hot enough to cache, and no need to balance load. Those would cost more than the value they provide.'}],explanation:{correct:'Your minimal 3-component blog is exactly right. A database-backed server handles 10–50 visitors/day without strain.',missing:{client:'Users need a browser or app to make requests.',server:'You need application code running somewhere to receive requests and serve HTML.',database:'Posts and comments need permanent storage — a database persists data across restarts.'},extra:{cdn:'A CDN is overkill at 10 visitors/day.',api_gateway:'10 friends reading your blog don\'t need rate limiting.',load_balancer:'One server isn\'t even warm at 10 req/day.',cache:'Nothing is "hot" at 10 visitors/day.',read_replica:'Single-digit daily traffic doesn\'t warrant replication.',message_queue:'What background work does a personal blog have at this scale?'}}},
+  {id:'c2',lv:0,diff:'Beginner',title:'Launch a team task manager',scenario:'Your startup team of 8 people needs a shared task manager. People create tasks, assign them, mark them complete, and leave comments. Everyone uses it during work hours (9am–6pm) and it\'s completely idle at night.',constraints:['8 simultaneous users maximum','CRUD operations on tasks','User accounts with login','Usage only during business hours','Private to the team only'],answer:['client','server','database'],hints:[{t:'How do team members access the app?',d:'Your 8 colleagues open a browser or mobile app. That\'s the client — it makes HTTP requests to your server.'},{t:'Where does the task logic live?',d:'Creating tasks, assigning them, marking done — all business logic that runs on a server. One server handles 8 users without effort.'},{t:'How do tasks persist overnight?',d:'When everyone closes their laptops at 6pm, the tasks must still be there at 9am. That means a database.'},{t:'Do you need a cache?',d:'8 people rarely request the exact same data simultaneously. Cache needs repeated identical requests to be useful.'}],explanation:{correct:'Perfect. 8 users, one server, one database. This is exactly how most internal tools should start.',missing:{client:'Your team needs a browser or app.',server:'Your app code needs somewhere to run.',database:'Tasks must survive server restarts.'},extra:{cdn:'8 internal users don\'t need global edge caching.',api_gateway:'An internal tool for 8 people doesn\'t need centralised API management.',load_balancer:'One server handles 8 users easily.',cache:'8 users on different tasks don\'t create the repetition caching needs.',read_replica:'8 concurrent users don\'t warrant replication.',message_queue:'What background tasks does a task manager need at 8 users?'}}},
+  {id:'c3',lv:1,diff:'Intermediate',title:'Weather API with 5,000 users',scenario:'You\'ve built a mobile weather app with 5,000 active users who check the weather every morning. Your backend calls a third-party weather provider and serves results. The same city\'s weather is requested by hundreds of users within the same hour.',constraints:['5,000 users — mostly morning peak','Multiple users in the same city request identical data','Weather data from 3rd party API (costs money per call)','Data freshness: 15 minutes is acceptable','API key auth for the mobile app'],answer:['client','api_gateway','server','cache','database'],hints:[{t:'Who makes the requests?',d:'Your mobile app users. The app on their phone is the client — it calls your backend API.'},{t:'You need authentication — where does that live?',d:'The mobile app sends an API key with every request. An API Gateway validates this at the door before reaching your server.'},{t:'The same city is requested hundreds of times',d:'London weather at 8am is requested by 400 London users. Without caching, that\'s 400 calls to the 3rd-party API. With cache (15-min TTL), it\'s 1 call.'},{t:'Do you need a load balancer?',d:'5,000 users with a cache in front. One server handles this comfortably.'}],explanation:{correct:'Excellent! The cache is the critical insight — weather data is read hundreds of times for identical cities.',missing:{client:'The mobile app is your client.',api_gateway:'You need API key validation centralised in the gateway.',server:'Your application logic runs here.',cache:'Caching weather by city cuts 3rd-party API costs by 99%.',database:'You need to store user accounts and API keys persistently.'},extra:{cdn:'Your weather API returns dynamic JSON — not ideal for CDN caching.',load_balancer:'5K users with heavy caching is well within one server\'s capacity.',read_replica:'DB read traffic at 5K users doesn\'t warrant replication.',message_queue:'Weather API responses are synchronous.'}}},
+  {id:'c4',lv:1,diff:'Intermediate',title:'E-commerce store launch',scenario:'You\'re launching an online store. You\'ll get around 1,000 orders on launch day with 500 people browsing simultaneously at peak. Your product catalog has 200 items with large photos. Users need accounts for order tracking.',constraints:['500 concurrent users at peak','200 products with large images (2–5MB each)','User authentication required','Order history must be accurate','Product catalog changes rarely (once a day)'],answer:['client','cdn','api_gateway','server','cache','database'],hints:[{t:'The photos are the first problem',d:'200 products × 5MB images = 1GB of image data. Serving from origin with 500 concurrent users would be crushing. What component serves static files from locations near the user?'},{t:'Authentication and routing',d:'Users log in to see their orders. JWT tokens need to be validated on every request. What component centralises this?'},{t:'Product catalog is read thousands of times, changed once a day',d:'Your catalog doesn\'t change. But it\'s fetched on every page load. There\'s a component that stores frequently-read data in memory ~100x faster than a DB query.'},{t:'Do you need a load balancer?',d:'With CDN handling images (80% of traffic) and cache handling product listings, your server handles maybe 100 req/s. One server handles that.'}],explanation:{correct:'Spot on! CDN for images, cache for the catalog, API gateway for auth.',missing:{client:'Your shoppers\' browsers.',cdn:'200 products with 5MB images. Without CDN, every image request hits your server at peak launch traffic.',api_gateway:'User authentication needs to happen on every request.',server:'Your business logic runs here.',cache:'Product catalog changes once a day but is read on every page load.',database:'Orders and user accounts must be stored persistently.'},extra:{load_balancer:'CDN + cache means your server handles well under 100 req/s.',read_replica:'Your DB read load after caching is manageable on one instance.',message_queue:'Order processing is synchronous — the user needs immediate confirmation.'}}},
+  {id:'c5',lv:2,diff:'Advanced',title:'Social reading app at scale',scenario:'Your book review app has grown to 800,000 monthly active users. Users write reviews, rate books, follow other readers, and get personalised recommendations. The app is 90% reads, 10% writes. Peak traffic is 5× average on weekends.',constraints:['800K MAU, 50K daily peak','90% reads, 10% writes','Personalised recommendation feeds (expensive to compute)','5× traffic spikes on weekends'],answer:['client','cdn','api_gateway','load_balancer','server','cache','database','read_replica'],hints:[{t:'The 90/10 read/write split is the key',d:'If all traffic hits the primary database, reads and writes compete. What component creates a copy of the database specifically for reads?'},{t:'Personalised feeds are expensive to compute',d:'Calculating "books your friends liked this week" might take 500ms. Do you recompute every time, or store the result somewhere fast?'},{t:'5× weekend spikes need horizontal scaling',d:'If average traffic needs 2 servers, peak needs 10. What component distributes requests across a pool of servers?'},{t:'Book covers and static assets',d:'Cover images, avatars, CSS and JS — serve from edge nodes near the user.'}],explanation:{correct:'Excellent! The read replica is the most critical addition — with 90% reads it transforms your database capacity.',missing:{client:'Users\' apps.',cdn:'Book covers, avatars, and static assets from the edge.',api_gateway:'Auth and routing across 50K daily users must be centralised.',load_balancer:'5× peak spikes require horizontal scaling.',server:'Your application code.',cache:'Recommendation feeds take 500ms to compute. Cache per user with 10-min TTL.',database:'Persistent storage for all reviews, ratings, users.',read_replica:'90% reads hitting the same DB as writes will degrade both.'},extra:{message_queue:'Useful but optional here.'}}},
+  {id:'c6',lv:2,diff:'Advanced',title:'Multiplayer trivia game',scenario:'A multiplayer trivia app with live games of up to 50 players per room. Questions appear simultaneously for all players, answers submitted within 10 seconds, scores updated in real time. 100,000 daily active players, peak at 20,000 concurrent.',constraints:['20,000 concurrent players at peak','10-second answer windows — low latency critical','Leaderboards update after every question','Scores must be consistent across all players'],answer:['client','cdn','api_gateway','load_balancer','server','cache','database','read_replica'],hints:[{t:'Latency is the product',d:'In a 10-second answer window, a 500ms DB query for leaderboard data is unacceptable. There\'s a component that stores leaderboards in memory with ~0.1ms response times.'},{t:'20,000 concurrent players hit your servers',d:'20K simultaneous connections need multiple servers. What distributes connections across your server pool?'},{t:'Historical scores are read-heavy',d:'Lifetime leaderboard and match history are queried constantly but rarely written. What offloads these from your primary DB?'},{t:'Static game assets',d:'Question images and UI assets — serve from the edge.'}],explanation:{correct:'Great design! Cache is doubly important — low-latency leaderboard reads AND cross-server state sync.',missing:{client:'Players\' browsers/apps.',cdn:'Game assets and question images.',api_gateway:'20K concurrent users need centralised auth.',load_balancer:'20K connections require multiple game servers.',server:'Game logic, WebSocket handlers.',cache:'Critical: leaderboard latency (0.1ms vs 5ms) and cross-server state sync.',database:'User accounts, question banks, match history.',read_replica:'Leaderboards and match history are massively read-heavy.'},extra:{message_queue:'Real-time games use WebSockets and Redis Pub/Sub — async queues add latency.'}}},
+  {id:'c7',lv:3,diff:'Advanced',title:'Food delivery platform',scenario:'A food delivery app like DoorDash. Customers order food, restaurants confirm, drivers deliver. Real-time GPS tracking. Push notifications at every step. Payment processing. 2M orders per day, peak at lunch and dinner.',constraints:['2M orders per day, spikes at 12pm and 6pm','Real-time driver GPS updates every 5 seconds','Push notifications to all parties','Payment processing with Stripe','Order status must be immediately consistent'],answer:['client','cdn','api_gateway','load_balancer','server','cache','message_queue','database','read_replica'],hints:[{t:'GPS updates every 5 seconds from thousands of drivers',d:'50K drivers × every 5s = 10,000 writes/second of location data. This cannot be SQL. It needs an in-memory store with heavy read traffic too.'},{t:'Push notifications can\'t block order confirmation',d:'When a customer places an order: confirm instantly, then queue notifications to restaurant, drivers, and customer email.'},{t:'Lunch and dinner peaks are 5–10× baseline',d:'Traffic spikes are predictable and massive. What spreads traffic across a fleet automatically?'},{t:'Order history and menus are read-heavy',d:'Customers browse menus (reads), check past orders (reads). Only placing orders is a write.'}],explanation:{correct:'Excellent! The queue decouples order confirmation from notifications. Cache handles GPS at scale.',missing:{client:'Customer, driver, restaurant apps.',cdn:'Menu photos and app assets.',api_gateway:'Three client types needing routing and auth.',load_balancer:'Lunch/dinner 10× spikes need horizontal scaling.',server:'Order logic, matching, status updates.',cache:'Driver GPS is 10K writes/sec + heavy reads. Must live in Redis.',message_queue:'Decouples order confirmation from notifications, emails, driver assignment.',database:'Orders, users, restaurants, menus.',read_replica:'Menu browsing, order history — all reads.'},extra:{}}},
+  {id:'c8',lv:3,diff:'Expert',title:'Global video conferencing',scenario:'Build the backend for a video conferencing app like Zoom. Users schedule meetings, join rooms with video/audio, share screens, chat, and record calls. 10M daily active users. Calls must work globally with under 150ms latency.',constraints:['10M daily users globally','Video/audio latency under 150ms non-negotiable','Meeting recordings stored and accessible','Chat delivered in real-time','Scale horizontally during business hours across timezones'],answer:['client','cdn','api_gateway','load_balancer','server','cache','message_queue','database','read_replica'],hints:[{t:'150ms video latency is a hard requirement',d:'Video/audio streams use WebRTC. The CDN layer also hosts media relay nodes close to users. Without global edge infrastructure, sub-150ms is physically impossible.'},{t:'Meeting recordings are huge files',d:'A 1-hour 1080p recording = ~1GB. Transcoding and making them globally accessible — slow background work that shouldn\'t block anything.'},{t:'10M users authenticate and route to regional servers',d:'A user in Tokyo shouldn\'t connect to a server in Virginia. The gateway routes to the nearest regional cluster.'},{t:'Meeting state must sync across servers',d:'Multiple media servers handle one call. They need a shared fast layer to sync who\'s talking, screen sharing, reactions.'}],explanation:{correct:'Expert-level thinking. CDN does double duty — static assets AND media relay for <150ms video. Queue handles the recording pipeline.',missing:{client:'Web browser or native app.',cdn:'Static assets AND media relay nodes. Without global CDN, sub-150ms is physically impossible.',api_gateway:'10M users, multiple regions — auth and routing must be centralised.',load_balancer:'Business hours shift globally — scale regionally as workdays start.',server:'Media servers (WebRTC), signalling, chat, REST API.',cache:'Meeting state sync, participant lists, session tokens.',message_queue:'Recording pipeline: transcode, thumbnails, "recording ready" email — all async.',database:'Users, meetings, recordings metadata.',read_replica:'Meeting history and contact search — read-heavy queries.'},extra:{}}},
+];
+
+let lv=0,placed={},drag=null,activeSc=null,diffFilter='all',mode='explore';
+let currentChallenge=0,simSteps=[],simIdx=-1,autoTimer=null,simSpeed=1400;
+const allSubs=()=>{const r=[];LAYERS.forEach(l=>l.sublanes.forEach(s=>r.push(s.id)));return r;};
+const rp=()=>{placed={};allSubs().forEach(id=>placed[id]=[]);};
+const levelChallenges=()=>CHALLENGES.filter(c=>c.lv===lv);
+
+function init(){rp();renderLvl();renderTools();renderScSection();renderChallenge();renderCanvas();evaluate();}
+
+function renderLvl(){
+  document.getElementById('lvl-btns').innerHTML=LEVELS.map((l,i)=>
+    `<button class="lvl-btn ${i===lv?'active':''}" onclick="loadLevel(${i})">${l.label}</button>`
+  ).join('');
+  document.getElementById('traffic-pill').textContent=LEVELS[lv].traffic;
+  document.getElementById('traffic-hint').textContent=LEVELS[lv].hint;
+}
+function renderTools(){
+  const used=new Set(Object.values(placed).flat());
+  document.getElementById('tlist').innerHTML=COMPONENTS.map(c=>{
+    const u=used.has(c.id);
+    return `<div class="tblock ${u?'used':''}" draggable="${!u}" ondragstart="onDS(event,'${c.id}')" style="flex-direction:column;align-items:flex-start;gap:5px;padding:10px 12px;border-radius:10px;cursor:${u?'not-allowed':'grab'}">
+      <div style="display:flex;align-items:center;gap:7px;width:100%">
+        <span class="tico" style="font-size:16px">${c.icon}</span>
+        <span style="font-family:var(--font);font-size:12px;font-weight:800;color:var(--text)">${c.name}</span>
+        <span class="tiq" onclick="showTT('${c.id}',event)" style="margin-left:auto">?</span>
+      </div>
+      <div style="font-size:10px;color:var(--text3);line-height:1.4;pointer-events:none">${c.why}</div>
+      <div style="font-size:9px;font-weight:700;font-family:var(--font);color:var(--accent);background:var(--accent-bg);padding:2px 7px;border-radius:20px;border:1.5px solid var(--border2);pointer-events:none">${c.when.replace(/<b>/g,'').replace(/<\/b>/g,'')}</div>
+    </div>`;
+  }).join('');
+}
+function setMode(m){
+  mode=m;
+  document.getElementById('tab-explore').classList.toggle('active',m==='explore');
+  document.getElementById('tab-challenge').classList.toggle('active',m==='challenge');
+  document.getElementById('pane-explore').classList.toggle('active',m==='explore');
+  document.getElementById('pane-challenge').classList.toggle('active',m==='challenge');
+  rp();renderTools();renderCanvas();evaluate();
+  document.getElementById('feedback-panel').classList.remove('show');
+  document.getElementById('hint-panel').classList.remove('show');
+  if(m==='challenge'){currentChallenge=0;renderChallenge();}
+  else{activeSc=null;renderScSection();}
+  closeSim();
+}
+function renderScSection(){
+  const scs=SCENARIOS.filter(s=>s.lv===lv);
+  const diffs=['all',...new Set(scs.map(s=>s.diff))];
+  document.getElementById('diff-tabs').innerHTML=diffs.map(d=>{
+    const on=diffFilter===d;const dc=d==='all'?{bg:'#f0eeff',b:'#c8c2f0',t:'#4a4570'}:DC[d];
+    return `<button class="diff-tab ${on?'on':''}" onclick="setDiff('${d}')" style="${on?`background:${dc.bg};border-color:${dc.b};color:${dc.t}`:''}">
+      ${d==='all'?'All':d}</button>`;
+  }).join('');
+  const filtered=scs.filter(s=>diffFilter==='all'||s.diff===diffFilter);
+  document.getElementById('sc-grid').innerHTML=filtered.map(s=>{
+    const dc=DC[s.diff];const on=activeSc===s.id;
+    return `<div class="scard ${on?'on':''}" onclick="applySc('${s.id}')" style="${on?`border-color:${s.color};background:${s.light}`:''}">
+      <div class="scard-top"><span class="scard-ico">${s.icon}</span>
+        <span class="scard-name" style="${on?`color:${s.color}`:''}"> ${s.name}</span></div>
+      <div class="scard-story" style="${on?`color:${s.color};opacity:.75`:''}"> ${s.story}</div>
+      <span class="dbadge" style="background:${dc.bg};border-color:${dc.b};color:${dc.t}">${s.diff}</span>
+    </div>`;
+  }).join('');
+}
+function setDiff(d){diffFilter=d;renderScSection();}
+function applySc(id){
+  const sc=SCENARIOS.find(s=>s.id===id);if(!sc)return;
+  if(activeSc===id){activeSc=null;rp();document.getElementById('sc-detail').classList.remove('show');renderScSection();renderTools();renderCanvas();evaluate();closeSim();return;}
+  activeSc=id;rp();
+  Object.entries(sc.setup).forEach(([s,cs])=>{placed[s]=[...cs];});
+  const h=document.getElementById('sc-head');h.style.background=sc.light;
+  h.innerHTML=`<span style="font-size:22px">${sc.icon}</span><div><div class="sc-detail-title" style="color:${sc.color}">${sc.name}</div><div class="sc-detail-sub">${sc.story}</div></div>`;
+  document.getElementById('sc-body').innerHTML=sc.reasons.map(r=>`<div class="sc-reason"><span class="sc-reason-ico">${r.i}</span><span class="sc-reason-text">${r.t}</span></div>`).join('');
+  document.getElementById('sc-detail').classList.add('show');
+  renderScSection();renderTools();renderCanvas(Object.values(sc.setup).flat());evaluate();closeSim();
+}
+function renderChallenge(){
+  const chs=levelChallenges();if(!chs.length)return;
+  if(currentChallenge>=chs.length)currentChallenge=0;
+  const ch=chs[currentChallenge];const dc=DC[ch.diff];
+  const badge=document.getElementById('ch-diff-badge');
+  badge.textContent=ch.diff;badge.style.cssText=`background:${dc.bg};border-color:${dc.b};color:${dc.t}`;
+  document.getElementById('ch-num').textContent=`Challenge ${currentChallenge+1} / ${chs.length}`;
+  document.getElementById('ch-title').textContent=ch.title;
+  document.getElementById('ch-scenario').textContent=ch.scenario;
+  document.getElementById('ch-constraints').innerHTML=ch.constraints.map(c=>`<span class="ch-req-item">${c}</span>`).join('');
+  document.getElementById('ch-prev').disabled=currentChallenge===0;
+  document.getElementById('ch-next').disabled=currentChallenge===chs.length-1;
+  document.getElementById('feedback-panel').classList.remove('show');
+  document.getElementById('hint-panel').classList.remove('show');
+  const idle=document.getElementById('ch-idle-msg');if(idle)idle.style.display='block';
+  rp();renderTools();renderCanvas();evaluate();
+}
+function navChallenge(dir){
+  const chs=levelChallenges();
+  currentChallenge=Math.max(0,Math.min(chs.length-1,currentChallenge+dir));
+  renderChallenge();
+}
+function toggleHint(){
+  const panel=document.getElementById('hint-panel');
+  if(panel.classList.contains('show')){panel.classList.remove('show');syncIdleMsg();return;}
+  const ch=levelChallenges()[currentChallenge];if(!ch)return;
+  document.getElementById('hint-steps').innerHTML=ch.hints.map((h,i)=>
+    `<div class="hint-step"><div class="hint-num">${i+1}</div><div class="hint-text"><b>${h.t}</b><br>${h.d}</div></div>`
+  ).join('');
+  panel.classList.add('show');
+  const idle=document.getElementById('ch-idle-msg');if(idle)idle.style.display='none';
+}
+function syncIdleMsg(){
+  const idle=document.getElementById('ch-idle-msg');if(!idle)return;
+  const hintShown=document.getElementById('hint-panel').classList.contains('show');
+  const fbShown=document.getElementById('feedback-panel').classList.contains('show');
+  idle.style.display=(hintShown||fbShown)?'none':'block';
+}
+function checkAnswer(){
+  const ch=levelChallenges()[currentChallenge];if(!ch)return;
+  const placedIds=new Set(Object.values(placed).flat());
+  const answer=new Set(ch.answer);
+  const correct=[...answer].filter(id=>placedIds.has(id));
+  const missing=[...answer].filter(id=>!placedIds.has(id));
+  const extra=[...placedIds].filter(id=>!answer.has(id));
+  const score=Math.round(correct.length/answer.size*100);
+  const panel=document.getElementById('feedback-panel');
+  let cls,icon,title;
+  if(missing.length===0&&extra.length===0){cls='fb-ok';icon='🎉';title='Perfect! Your architecture is correct!';}
+  else if(placedIds.size===0){cls='fb-miss';icon='🤔';title='No components placed yet — start dragging!';}
+  else if(score>=60){cls='fb-partial';icon='👍';title=`Good progress! ${score}% correct — a few things to fix.`;}
+  else{cls='fb-miss';icon='❌';title=`Not quite — ${score}% correct. Check the hints!`;}
+  panel.className=`feedback-panel show ${cls}`;
+  document.getElementById('fb-head').innerHTML=`<span class="fb-icon">${icon}</span><span class="fb-title">${title}</span>`;
+  let bodyHtml='';
+  if(correct.length){bodyHtml+='<div class="fb-section">✅ Correct</div>';bodyHtml+=correct.map(id=>{const c=COMPONENTS.find(x=>x.id===id);return`<div class="fb-item ok"><span class="fb-item-ico">✓</span><div class="fb-item-text"><b>${c.name}</b> — right choice for this scenario.</div></div>`;}).join('');}
+  if(missing.length){bodyHtml+='<div class="fb-section">❌ Missing</div>';bodyHtml+=missing.map(id=>{const c=COMPONENTS.find(x=>x.id===id);const reason=ch.explanation.missing[id]||'This component is needed.';return`<div class="fb-item miss"><span class="fb-item-ico">✗</span><div class="fb-item-text"><b>${c.name}</b> — ${reason}</div></div>`;}).join('');}
+  if(extra.length){bodyHtml+='<div class="fb-section">⚠️ Unnecessary</div>';bodyHtml+=extra.map(id=>{const c=COMPONENTS.find(x=>x.id===id);const reason=(ch.explanation.extra||{})[id]||'Not needed at this scale — adds complexity without benefit.';return`<div class="fb-item extra"><span class="fb-item-ico">~</span><div class="fb-item-text"><b>${c.name}</b> — ${reason}</div></div>`;}).join('');}
+  document.getElementById('fb-body').innerHTML=bodyHtml;
+  let actHtml='';
+  if(cls==='fb-ok'){actHtml+=`<button class="btn success" onclick="startSim()">▶ Simulate request flow</button>`;const chs=levelChallenges();if(currentChallenge<chs.length-1)actHtml+=`<button class="btn primary" onclick="navChallenge(1);document.getElementById('feedback-panel').classList.remove('show')">Next challenge →</button>`;}
+  else{actHtml+=`<button class="btn" onclick="toggleHint()">💡 Show hints</button><button class="btn primary" onclick="checkAnswer()">↺ Try again</button><button class="btn ghost" onclick="revealAnswer()">👁 Reveal answer</button>`;}
+  document.getElementById('fb-actions').innerHTML=actHtml;
+  panel.classList.add('show');
+  const idle=document.getElementById('ch-idle-msg');if(idle)idle.style.display='none';
+  setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+}
+function revealAnswer(){
+  const ch=levelChallenges()[currentChallenge];if(!ch)return;
+  rp();
+  ch.answer.forEach(id=>{const comp=COMPONENTS.find(c=>c.id===id);if(!comp)return;if(!placed[comp.sl])placed[comp.sl]=[];placed[comp.sl].push(id);});
+  document.getElementById('feedback-panel').classList.remove('show');
+  document.getElementById('hint-panel').classList.remove('show');
+  renderTools();renderCanvas(ch.answer);evaluate();
+}
+function renderCanvas(animIds){
+  const anim=new Set(animIds||[]);let html='';
+  LAYERS.forEach((layer,li)=>{
+    if(li>0){
+      const fcolor=LAYERS[li-1].sublanes[0].flow;
+      html+=`<div class="arrow-row"><div class="arrow-line" style="background:${layer.borderColor}20"><div class="arrow-dot" style="background:${fcolor}"></div><div class="arrow-dot" style="background:${fcolor}"></div><div class="arrow-dot" style="background:${fcolor}"></div></div><span class="arrow-head" style="color:${layer.borderColor}">▾</span></div>`;
+    }
+    const subsHtml=layer.sublanes.map(sub=>{
+      const items=placed[sub.id]||[];
+      const body=items.length===0?`<span class="sl-empty">drop here</span>`:items.map(cid=>{const c=COMPONENTS.find(x=>x.id===cid);if(!c)return'';return`<div class="chip ${anim.has(cid)?'pop':''}" id="chip-${cid}"><span class="chip-ico">${c.icon}</span>${c.name}<button class="chip-q" onclick="showTT('${c.id}',event)">?</button><button class="chip-rm" onclick="remComp('${sub.id}','${cid}')">×</button></div>`;}).join('');
+      return`<div class="sublane ${sub.bg}" id="sub-${sub.id}"><div class="sl-label">${sub.label}</div><div class="sl-drop" id="sd-${sub.id}" ondragover="onDO(event,'${sub.id}')" ondragleave="onDL('${sub.id}')" ondrop="onDrop(event,'${sub.id}')">${body}</div></div>`;
+    }).join('');
+    html+=`<div class="layer-row ${layer.sidebar}" id="lr-${layer.id}" style="border-color:${layer.borderColor}"><div class="layer-sidebar ${layer.sidebar}"><div class="ls-name">${layer.name}</div><div class="ls-desc">${layer.desc}</div></div><div class="layer-sublanes">${subsHtml}</div></div>`;
+  });
+  document.getElementById('canvas').innerHTML=html;
+}
+function onDS(e,id){drag=id;e.dataTransfer.effectAllowed='copy';}
+function onDO(e,sid){e.preventDefault();document.getElementById('sd-'+sid)?.classList.add('over');}
+function onDL(sid){document.getElementById('sd-'+sid)?.classList.remove('over');}
+function onDrop(e,sid){
+  e.preventDefault();document.getElementById('sd-'+sid)?.classList.remove('over');
+  if(!drag)return;
+  const sub=LAYERS.flatMap(l=>l.sublanes).find(s=>s.id===sid);
+  const err=document.getElementById('err-bar');
+  if(!sub?.accepts.includes(drag)){err.classList.add('show');setTimeout(()=>err.classList.remove('show'),2200);drag=null;return;}
+  err.classList.remove('show');
+  if(Object.values(placed).some(a=>a.includes(drag))){drag=null;return;}
+  placed[sid].push(drag);const added=drag;drag=null;
+  if(mode==='explore'){activeSc=null;renderScSection();}
+  renderTools();renderCanvas([added]);evaluate();
+}
+function remComp(sid,cid){
+  placed[sid]=(placed[sid]||[]).filter(id=>id!==cid);
+  if(mode==='explore'){activeSc=null;document.getElementById('sc-detail').classList.remove('show');renderScSection();}
+  renderTools();renderCanvas();evaluate();
+}
+function evaluate(){
+  const level=LEVELS[lv];
+  const ap=new Set(Object.values(placed).flat());
+  const checks=[];let score=0;
+  level.required.forEach(id=>{const c=COMPONENTS.find(x=>x.id===id);const ok=ap.has(id);if(ok)score++;checks.push({l:c.name,s:ok?'ok':'miss'});});
+  (level.optional||[]).forEach(id=>{if(ap.has(id)){const c=COMPONENTS.find(x=>x.id===id);checks.push({l:c.name+' ✨',s:'bonus'});}});
+  const pct=Math.round(score/level.required.length*100);
+  const cr=document.getElementById('eval-chips');const hi=document.getElementById('eval-hint');
+  if(ap.size===0){cr.innerHTML='';hi.textContent='👆 Drag components into the canvas below to start!';hi.style.display='inline';document.getElementById('eval-pct').textContent='—';document.getElementById('eval-fill').style.width='0%';}
+  else{hi.style.display='none';cr.innerHTML=checks.map(c=>`<span class="ec ec-${c.s==='ok'?'ok':c.s==='miss'?'miss':'bonus'}">${c.s==='ok'?'✓':c.s==='miss'?'✗':'★'} ${c.l}</span>`).join('');document.getElementById('eval-pct').textContent=pct+'%';const f=document.getElementById('eval-fill');f.style.width=pct+'%';f.style.background=pct===100?'#00b894':pct>=60?'#f0a500':'#e17055';}
+  const wb=document.getElementById('win-bar');
+  if(pct===100&&mode==='explore'){document.getElementById('win-msg').textContent=`🎉 System handles ${level.traffic}! ${lv<LEVELS.length-1?'Ready for the next level?':'All 4 levels mastered! You\'re a system design pro! 🏆'}`;wb.classList.add('show');}
+  else wb.classList.remove('show');
+  const sl=document.getElementById('sim-launch');
+  if(ap.size>0)sl.classList.add('show');else{sl.classList.remove('show');closeSim();}
+}
+function buildSimSteps(placed){
+  const has=id=>Object.values(placed).some(a=>a.includes(id));
+  const steps=[];let n=1;
+  steps.push({lid:'client',sid:'sl_usr',cid:'client',tag:'Step '+n++,tagBg:'#dff0ff',tagBdr:'#7cc8f8',tagTxt:'#004e8a',title:'User triggers a request',summary:'You tap a button or type a URL. Your browser packages this into an HTTP request and fires it across the internet.',bullets:['The client is your browser, mobile app, or any program making an HTTP call.','It sends headers (auth token, browser type) and optionally a body for POST requests.','The client knows nothing about your server architecture — it just sends to a URL.'],whatif:null});
+  if(has('cdn'))steps.push({lid:'client',sid:'sl_cdn',cid:'cdn',tag:'Step '+n++,tagBg:'#dff0ff',tagBdr:'#7cc8f8',tagTxt:'#004e8a',title:'CDN: cache hit or miss?',summary:'Before reaching your servers, the request hits a CDN edge node near you. It checks its cache first.',bullets:['Cache HIT: returns the file in 2–10ms. Your origin server is never touched.','Cache MISS: forwards to your origin and caches the response for next time.','80% of web traffic is static assets — CDN hits mean 80% never reach your servers.'],whatif:'Without CDN, every image request travels to your origin. 10K users × 20 images = 200K origin requests per page cycle.'});
+  if(has('api_gateway'))steps.push({lid:'gateway',sid:'sl_apigw',cid:'api_gateway',tag:'Step '+n++,tagBg:'#ede9ff',tagBdr:'#a89af5',tagTxt:'#3a2b8a',title:'API Gateway: security checkpoint',summary:'Every request passes through the gateway. Auth, rate limiting, routing — all in one place.',bullets:['Auth: valid JWT token or API key? If not → 401 Unauthorized.','Rate limiting: too many requests? → 429 Too Many Requests.','SSL termination: decrypts HTTPS so app servers receive plain HTTP.','Routing: /api/users → user-service, /api/orders → order-service.'],whatif:'Without a gateway, all app servers must implement auth independently — multiple places for security bugs.'});
+  if(has('load_balancer'))steps.push({lid:'gateway',sid:'sl_lb',cid:'load_balancer',tag:'Step '+n++,tagBg:'#ede9ff',tagBdr:'#a89af5',tagTxt:'#3a2b8a',title:'Load Balancer: picks the best server',summary:'You\'re running multiple app servers. The LB decides which one handles this request.',bullets:['Algorithms: Round Robin (take turns), Least Connections (pick least busy).','Health checks every 10s — if a server dies, it\'s removed from pool automatically.','Result: no single server is overwhelmed, no single point of failure.'],whatif:'Without LB: one server takes all traffic. When it maxes out or crashes, every user gets an error.'});
+  if(has('cache'))steps.push({lid:'compute',sid:'sl_cache',cid:'cache',tag:'Step '+n++,tagBg:'#fff3cc',tagBdr:'#fcd97a',tagTxt:'#7a4f00',title:'Cache: already in memory?',summary:'Before touching the database, the server asks Redis: "Have you got this result already?"',bullets:['Cache HIT: returns data in 0.1ms. DB is never touched.','Cache MISS: continues to DB, stores result in cache after.','TTL examples: prices 60s, product listings 5min, session tokens 30 days.','Redis stores in RAM — 100× faster than a disk-based DB.'],whatif:'Without cache at 1K req/s: 1,000 DB queries/second. Most DBs max out at ~5,000 simple queries/sec.'});
+  steps.push({lid:'compute',sid:'sl_app',cid:'server',tag:'Step '+n++,tagBg:'#fff3cc',tagBdr:'#fcd97a',tagTxt:'#7a4f00',title:'App Server: your code runs here',summary:'The heart of the system. Business logic, API handlers, third-party calls, response formatting.',bullets:['Validates input, enforces business rules.','Calls payment processors, email services, maps APIs.','Prepares and returns the response.'],whatif:null});
+  if(has('read_replica'))steps.push({lid:'data',sid:'sl_rep',cid:'read_replica',tag:'Step '+n++,tagBg:'#fde0f0',tagBdr:'#f5a8d0',tagTxt:'#7a0048',title:'Read Replica: handles all reads',summary:'Read queries go to a replica — not the primary DB. Apps are 90% reads.',bullets:['Replicas are real-time copies of the primary (sub-1s replication lag).','3 replicas = 3× read capacity.','Primary handles: INSERT, UPDATE, DELETE only.','Replicas handle: SELECT queries, browsing, search, history.'],whatif:'Without replicas: reads and writes compete on the same DB. Both slow down together.'});
+  steps.push({lid:'data',sid:'sl_db',cid:'database',tag:'Step '+n++,tagBg:'#fde0f0',tagBdr:'#f5a8d0',tagTxt:'#7a0048',title:'Database: source of truth',summary:'For cache misses and all writes, data is fetched from or written to the database.',bullets:['ACID transactions: Atomicity, Consistency, Isolation, Durability.','After a read, the result is stored in cache for future requests.','Response travels back: DB → Server → LB → Gateway → Client.'],whatif:null});
+  if(has('message_queue'))steps.push({lid:'compute',sid:'sl_queue',cid:'message_queue',tag:'Step '+n++,tagBg:'#fff3cc',tagBdr:'#fcd97a',tagTxt:'#7a4f00',title:'Queue: background work, async',summary:'The HTTP response is already sent. Now slow tasks are processed in the background.',bullets:['Server publishes a job: { "type": "send-email", "userId": 123 }.','Queue worker picks it up and processes it. User already saw "Success!".','Retries on failure; dead-letter queue for persistent failures.','Common tasks: emails (200ms), image resize (2s), video transcode (45min).'],whatif:'Without queue: "Register" waits for email + image resize = 2.4s response. Users abandon slow forms.'});
+  steps.push({lid:'client',sid:'sl_usr',cid:'client',tag:'Complete 🎉',tagBg:'#d4f5ec',tagBdr:'#a8f0df',tagTxt:'#005940',title:'Response delivered!',summary:'Data travels back through the chain and renders on screen. Round trip complete!',bullets:['Simple (client→server→DB): 50–200ms','With cache hit: 5–20ms','With CDN hit: 2–10ms','Cache stores result for the next user — they get it in 0.1ms.'],whatif:null});
+  return steps;
+}
+function startSim(){
+  closeSim();simSteps=buildSimSteps(placed);simIdx=-1;
+  const panel=document.getElementById('sim-panel');panel.classList.add('show');
+  document.getElementById('sim-title').textContent='🚀 Request journey — '+Object.values(placed).flat().length+' components active';
+  renderSimSteps();simStep(1);
+  setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+function renderSimSteps(){
+  document.getElementById('sim-steps').innerHTML=simSteps.map((s,i)=>{
+    const status=i<simIdx?'past':i===simIdx?'active':'';
+    const bullets=s.bullets?s.bullets.map(b=>`<div class="step-bullet"><div class="step-bullet-dot"></div><span>${b}</span></div>`).join(''):'';
+    const whatif=s.whatif?`<div class="step-whatif"><div class="step-whatif-lbl">💭 What if this was missing?</div><div class="step-whatif-text">${s.whatif}</div></div>`:'';
+    return`<div class="step-row ${status}" id="sr-${i}"><div class="step-left"><div class="step-num">${i<simIdx?'✓':i+1}</div><div class="step-line"></div></div><div class="step-content"><span class="step-tag" style="background:${s.tagBg};border-color:${s.tagBdr};color:${s.tagTxt}">${s.tag}</span><div class="step-title">${s.title}</div><div class="step-summary">${s.summary}</div><div class="step-expanded"><div class="step-exp-label">How it works</div>${bullets}${whatif}</div></div></div>`;
+  }).join('');
+  updateNavUI();
+}
+function updateNavUI(){
+  document.getElementById('prev-btn').disabled=simIdx<=0;
+  document.getElementById('next-btn').disabled=simIdx>=simSteps.length-1;
+  document.getElementById('next-btn').textContent=simIdx>=simSteps.length-1?'✓ Done':'Next →';
+  document.getElementById('sim-counter').textContent=`${simIdx+1} / ${simSteps.length}`;
+  document.getElementById('sim-prog').style.width=Math.round((simIdx+1)/simSteps.length*100)+'%';
+}
+function simStep(dir){
+  if(autoTimer){clearInterval(autoTimer);autoTimer=null;document.getElementById('play-btn').textContent='▶ Auto-play';document.getElementById('play-btn').classList.remove('playing');}
+  const ni=simIdx+dir;if(ni<0||ni>=simSteps.length)return;
+  simIdx=ni;updateLights();renderSimSteps();
+  const el=document.getElementById('sr-'+simIdx);if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+}
+function updateLights(){
+  document.querySelectorAll('.layer-row.lit,.sublane.lit,.chip.lit').forEach(el=>el.classList.remove('lit'));
+  if(simIdx<0||simIdx>=simSteps.length)return;
+  const s=simSteps[simIdx];
+  document.getElementById('lr-'+s.lid)?.classList.add('lit');
+  document.getElementById('sub-'+s.sid)?.classList.add('lit');
+  document.getElementById('chip-'+s.cid)?.classList.add('lit');
+}
+function toggleAuto(){
+  if(autoTimer){clearInterval(autoTimer);autoTimer=null;document.getElementById('play-btn').textContent='▶ Auto-play';document.getElementById('play-btn').classList.remove('playing');return;}
+  if(simIdx>=simSteps.length-1)simIdx=-1;
+  document.getElementById('play-btn').textContent='⏸ Pause';document.getElementById('play-btn').classList.add('playing');
+  autoTimer=setInterval(()=>{
+    if(simIdx<simSteps.length-1){simIdx++;updateLights();renderSimSteps();document.getElementById('sr-'+simIdx)?.scrollIntoView({behavior:'smooth',block:'nearest'});}
+    else{clearInterval(autoTimer);autoTimer=null;document.getElementById('play-btn').textContent='▶ Auto-play';document.getElementById('play-btn').classList.remove('playing');}
+  },simSpeed);
+}
+function restartSim(){if(autoTimer){clearInterval(autoTimer);autoTimer=null;}simIdx=-1;updateLights();simStep(1);}
+function cycleSpeed(){
+  const speeds=[{v:2200,l:'Slow'},{v:1400,l:'Normal'},{v:700,l:'Fast'}];
+  const cur=speeds.findIndex(s=>s.v===simSpeed);const next=speeds[(cur+1)%3];
+  simSpeed=next.v;document.getElementById('speed-btn').textContent=next.l;
+  document.getElementById('speed-btn').classList.toggle('on',next.l!=='Normal');
+  if(autoTimer){clearInterval(autoTimer);autoTimer=null;toggleAuto();}
+}
+function closeSim(){
+  if(autoTimer){clearInterval(autoTimer);autoTimer=null;}
+  document.querySelectorAll('.layer-row.lit,.sublane.lit,.chip.lit').forEach(el=>el.classList.remove('lit'));
+  document.getElementById('sim-panel').classList.remove('show');simIdx=-1;
+}
+function loadLevel(i){
+  lv=i;activeSc=null;diffFilter='all';currentChallenge=0;rp();
+  ['win-bar','err-bar','sc-detail','sim-launch'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  closeSim();renderLvl();
+  if(mode==='explore')renderScSection();else renderChallenge();
+  renderTools();renderCanvas();evaluate();
+}
+function resetLevel(){rp();renderTools();renderCanvas();evaluate();if(mode==='challenge'){document.getElementById('feedback-panel').classList.remove('show');document.getElementById('hint-panel').classList.remove('show');}}
+function nextLevel(){if(lv<LEVELS.length-1)loadLevel(lv+1);}
+function showTT(id,e){
+  e.stopPropagation();const c=COMPONENTS.find(x=>x.id===id);if(!c)return;
+  document.getElementById('tt-name').textContent=c.icon+' '+c.name;
+  document.getElementById('tt-why').textContent=c.why;
+  document.getElementById('tt-when').innerHTML=c.when;
+  document.getElementById('tt-overlay').classList.add('show');
+}
+function closeTT(){document.getElementById('tt-overlay').classList.remove('show');}
+init();
+</script>
+</body>
+</html>
